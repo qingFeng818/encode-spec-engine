@@ -5,7 +5,8 @@
   "scripts": {
     "test": "jest",
     "build": "tsup index.js --format cjs,esm --dts --clean --out-dir dist",
-    "prepublishOnly": "npm run build"
+    "prepublishOnly": "npm run build",
+    "reinstall": "rimraf node_modules && pnpm install"
   },
   "files": [
     "dist",

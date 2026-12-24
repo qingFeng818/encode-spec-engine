@@ -18,7 +18,8 @@
     "print-config": "eslint --print-config ./index.js > ./print-config.json",
     "build": "tsup index.js --format cjs,esm --dts --clean --out-dir dist",
     "build1": "rimraf lib && encode-bundle index.js --format iife,cjs,esm --dts --minify --outDir lib",
-    "prepublishOnly": "npm run build"
+    "prepublishOnly": "npm run build",
+    "reinstall": "rimraf node_modules && pnpm install"
   },
   "files": [
     "dist",

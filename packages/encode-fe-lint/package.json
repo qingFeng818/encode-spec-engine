@@ -18,7 +18,8 @@
     "fix": "encode-cli-lint fix",
     "lint-init": "encode-cli-lint init",
     "encode-cli-lint-scan": "encode-cli-lint scan",
-    "encode-cli-lint-fix": "encode-cli-lint fix"
+    "encode-cli-lint-fix": "encode-cli-lint fix",
+    "reinstall": "rimraf node_modules && pnpm install"
   },
   "files": [
     "lib/"

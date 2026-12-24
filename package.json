@@ -21,6 +21,7 @@
     "publish": "lerna publish",
     "build": "lerna run build",
     "installs": "lerna run install",
+    "reinstall": "rm -rf node_modules packages/*/node_modules && pnpm install && lerna run reinstall",
     "lint": "markdownlint README.md",
     "changelog": "conventional-changelog -p angular -i CHANGELOG.md -s",
     "commit": "git-cz",
@@ -29,6 +30,7 @@
   "dependencies": {
     "basix-utils": "link:../basix/packages/basix-utils",
     "conventional-changelog-conventionalcommits": "^9.1.0",
+    "encode-fe-lint": "link:../../Library/pnpm/global/5/node_modules/packages/encode-fe-lint",
     "package.json": "link:../../Library/pnpm/global/5/node_modules/packages/basix-utils/package.json"
   },
   "devDependencies": {

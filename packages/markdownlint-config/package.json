@@ -2,6 +2,9 @@
   "name": "encode-markdownlint-config",
   "version": "0.0.38",
   "description": "markdown 规范",
+  "scripts": {
+    "reinstall": "rimraf node_modules && pnpm install"
+  },
   "main": "index.json",
   "keywords": [
     "encode",
