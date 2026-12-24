@@ -1,7 +1,6 @@
 import inquirer from 'inquirer';
 import type { InitOptions } from '../types.ts';
 import { PROJECT_TYPES, ESLINT_CONFIG_FORMATS } from '../utils/constants.js';
-import { isBoolean } from 'basix-utils';
 let step = 0;
 
 const chooseEslintType = async (): Promise<string> => {
@@ -25,9 +24,7 @@ const chooseEslintConfigFormat = async (): Promise<string> => {
   return format;
 };
 
-const chooseEnableStylelint = async (
-  defaultValue: boolean,
-): Promise<boolean> => {
+const chooseEnableStylelint = async (defaultValue: boolean): Promise<boolean> => {
   const { enable } = await inquirer.prompt({
     type: 'confirm',
     name: 'enable',
@@ -72,10 +69,7 @@ const findTarget = (arr: any[], value: string) => {
  * @item enableMarkdownlint 是否需要使用 markdownlint
  * @item enablePrettier 是否需要使用 Prettier 格式化代码
  */
-export default async function getConfig(
-  options: InitOptions,
-  config: Record<string, any>,
-) {
+export default async function getConfig(options: InitOptions, config: Record<string, any>) {
   if (typeof options.enableESLint === 'boolean') {
     config.enableESLint = options.enableESLint;
   } else {
@@ -86,31 +80,30 @@ export default async function getConfig(
   const isValidEslintType = findTarget(PROJECT_TYPES, options.eslintType);
 
   // ESLint 配置格式配置
-  const isValidEslintConfigFormat = findTarget(
-    ESLINT_CONFIG_FORMATS,
-    options.eslintConfigFormat,
-  );
+  const isValidEslintConfigFormat = findTarget(ESLINT_CONFIG_FORMATS, options.eslintConfigFormat);
 
-  config.eslintType = isValidEslintType
-    ? options.eslintType
-    : await chooseEslintType();
+  config.eslintType = isValidEslintType ? options.eslintType : await chooseEslintType();
 
   config.eslintConfigFormat = isValidEslintConfigFormat
     ? options.eslintConfigFormat
     : await chooseEslintConfigFormat();
 
-  const defaultValue = !/node/.test(config.eslintType);
-  const configMap = {
-    enableStylelint: () => chooseEnableStylelint(defaultValue),
-    enableMarkdownlint: chooseEnableMarkdownLint,
-    enablePrettier: chooseEnablePrettier,
-  };
+  if (typeof options.enableStylelint === 'boolean') {
+    config.enableStylelint = options.enableStylelint;
+  } else {
+    const defaultValue = !/node/.test(config.eslintType);
+    config.enableStylelint = await chooseEnableStylelint(defaultValue);
+  }
 
-  const getConfig = async (key: string) => {
-    return isBoolean(options[key]) ? options[key] : await configMap[key]();
-  };
+  if (typeof options.enableMarkdownlint === 'boolean') {
+    config.enableMarkdownlint = options.enableMarkdownlint;
+  } else {
+    config.enableMarkdownlint = await chooseEnableMarkdownLint();
+  }
 
-  Object.keys(configMap).forEach(
-    async (key) => (config[key] = await getConfig(key)),
-  );
+  if (typeof options.enablePrettier === 'boolean') {
+    config.enablePrettier = options.enablePrettier;
+  } else {
+    config.enablePrettier = await chooseEnablePrettier();
+  }
 }

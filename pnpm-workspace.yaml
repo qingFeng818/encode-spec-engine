@@ -6,8 +6,8 @@ overrides:
   encode-fe-lint: link:../../Library/pnpm/global/5/node_modules/packages/encode-fe-lint
   package.json: link:../../Library/pnpm/global/5/node_modules/packages/basix-utils/package.json
 
-publicHoistpattern:
-  - '*eslint*'
-  - '*prettier*'
-  - '*stylelint*'
-  - '*commitlint*'
+publicHoistPattern:
+   - "*eslint*"
+   - "*prettier*"
+   - "*stylelint*"
+   - "*commitlint*"

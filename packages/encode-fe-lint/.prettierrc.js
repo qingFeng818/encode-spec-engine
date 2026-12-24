@@ -1,5 +1,5 @@
 export default {
-  printWidth: 100,
+  printWidth: 180,
   tabWidth: 2,
   semi: true,
   singleQuote: true,

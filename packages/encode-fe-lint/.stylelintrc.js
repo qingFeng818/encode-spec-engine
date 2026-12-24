@@ -1,3 +1,3 @@
-export default {
-  extends: 'encode-stylelint-config',
-};
+  export default {
+    extends: 'encode-stylelint-config',
+  };
