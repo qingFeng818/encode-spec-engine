@@ -17,6 +17,7 @@
     "test": "mocha ./__tests__/*.test.js --timeout 5000",
     "print-config": "eslint --print-config ./index.js > ./print-config.json",
     "build": "tsup index.js --format cjs,esm --dts --clean --out-dir dist",
+    "build1": "rimraf lib && encode-bundle index.js --format iife,cjs,esm --dts --minify --outDir lib",
     "prepublishOnly": "npm run build"
   },
   "files": [
@@ -50,6 +51,7 @@
     "@babel/core": "^7.29.0",
     "@babel/eslint-parser": "^7.28.6",
     "@babel/preset-react": "^7.28.5",
+    "@babel/preset-typescript": "^8.1.8",
     "@typescript-eslint/eslint-plugin": "^8.59.3",
     "@typescript-eslint/parser": "^8.59.3",
     "eslint": "^9.39.2",
@@ -63,9 +65,9 @@
     "eslint-plugin-vue": "^9.32.0",
     "lodash": "^4.17.21",
     "mocha": "^11.1.0",
+    "tsup": "^8.4.0",
     "typescript": "^5.9.2",
-    "vue-eslint-parser": "^10.1.1",
-    "tsup": "^8.4.0"
+    "vue-eslint-parser": "^10.1.1"
   },
   "dependencies": {
     "@eslint/eslintrc": "^3.3.5",

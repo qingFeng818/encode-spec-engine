@@ -17,15 +17,19 @@ const packageNamesToRemove = [
   'prettier',
   'stylelint',
   'tslint',
+  'lint-staged',
+  'simple-git-hooks',
 ];
 
 const packagePrefixesToRemove = [
   '@commitlint/',
   '@typescript-eslint/',
+  '@eslint/',
   'eslint-',
   'stylelint-',
   'markdownlint-',
   'commitlint-',
+  'prettier-plugin-',
 ];
 
 const checkUselessConfig = (cwd: string): string[] => {
@@ -34,7 +38,10 @@ const checkUselessConfig = (cwd: string): string[] => {
     .concat(glob.sync('.stylelintrc?(.@(yaml|yml|json))', { cwd }))
     .concat(glob.sync('.markdownlint@(rc|.@(yaml|yml|jsonc))', { cwd }))
     .concat(
-      glob.sync('.prettierrc?(.@(cjs|config.js|config.cjs|yaml|yml|json|json5|toml))', { cwd }),
+      glob.sync(
+        '.prettierrc?(.@(cjs|config.js|config.cjs|yaml|yml|json|json5|toml))',
+        { cwd },
+      ),
     )
     .concat(glob.sync('tslint.@(yaml|yml|json)', { cwd }))
     .concat(glob.sync('.kylerc?(.@(yaml|yml|json))', { cwd }));
@@ -61,10 +68,13 @@ export default async (cwd: string, rewriteConfig?: boolean) => {
   );
   const uselessConfig = checkUselessConfig(cwd);
   const reWriteConfig = checkReWriteConfig(cwd);
-  const willChangeCount = willRemovePackage.length + uselessConfig.length + reWriteConfig.length;
+  const willChangeCount =
+    willRemovePackage.length + uselessConfig.length + reWriteConfig.length;
 
   if (willChangeCount > 0) {
-    log.warn(`检测到项目中存在可能与 ${PKG_NAME} 冲突的依赖和配置，为保证正常运行将`);
+    log.warn(
+      `检测到项目中存在可能与 ${PKG_NAME} 冲突的依赖和配置，为保证正常运行将`,
+    );
 
     if (willRemovePackage.length > 0) {
       log.warn('删除以下依赖：');
@@ -105,6 +115,10 @@ export default async (cwd: string, rewriteConfig?: boolean) => {
     delete (pkg.dependencies || {})[name];
     delete (pkg.devDependencies || {})[name];
   }
-  fs.writeFileSync(path.resolve(cwd, 'package.json'), JSON.stringify(pkg, null, 2), 'utf8');
+  fs.writeFileSync(
+    path.resolve(cwd, 'package.json'),
+    JSON.stringify(pkg, null, 2),
+    'utf8',
+  );
   return pkg;
 };

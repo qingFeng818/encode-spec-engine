@@ -27,7 +27,9 @@ const installDepsIfThereNo = async () => {
   const nodeModulesPath = path.resolve(cwd, 'node_modules');
   if (!fs.existsSync(nodeModulesPath) && lintConfigFiles.length > 0) {
     const npm = await npmType;
-    log.info(`使用项目 lint 配置，检测到项目未安装依赖，将进行安装执行 ${npm} install`);
+    log.info(
+      `使用项目 lint 配置，检测到项目未安装依赖，将进行安装执行 ${npm} install`,
+    );
     execSync(`cd ${cwd} && ${npm} install`);
   }
 };
@@ -36,10 +38,11 @@ program.version(PKG_VERSION).description(
   `${PKG_NAME} 是前端编码规范工程化的配套Lint工具,提供强大的CLI和Node.js API,
   让项目能够一键接入，一键扫描，一键修复，一键升级，并为项目配置git commit 卡点，降低项目实施规约成本`,
 );
-
 program
   .command('init')
-  .description('一键接入, 为项目初始化规约工具和配置，可以根据项目类型和需求进行定制')
+  .description(
+    '一键接入, 为项目初始化规约工具和配置，可以根据项目类型和需求进行定制',
+  )
   .option('--vscode', '写入.vscode/settings.json配置')
   .action(async (cmd) => {
     if (cmd.vscode) {
@@ -82,22 +85,30 @@ program
 
 program
   .command('commit-msg-scan')
-  .description('commit message 检查: git commit 是对 commit message 进行规范检查')
+  .description(
+    'commit message 检查: git commit 是对 commit message 进行规范检查',
+  )
   .action(async () => {
     await installDepsIfThereNo();
-    const result = spawn.sync('commitlint', ['-E', 'HUSKY_GIT_PARAMS'], { stdio: 'inherit' });
+    const result = spawn.sync('commitlint', ['-E', 'HUSKY_GIT_PARAMS'], {
+      stdio: 'inherit',
+    });
     if (result.status !== 0) process.exit(result.status);
   });
 
 program
   .command('commit-file-scan')
   .description('代码提交检查: git commit 时对提交代码进行规范问题扫描')
-  .option('-s, --strict', '严格模式, 对warn 和 error 问题都卡口， 默认仅对 error 问题卡口')
+  .option(
+    '-s, --strict',
+    '严格模式, 对warn 和 error 问题都卡口， 默认仅对 error 问题卡口',
+  )
   .action(async (cmd) => {
     await installDepsIfThereNo();
 
     const files = await getAmendFiles();
-    if (files) log.warn(`[${PKG_NAME} changes not staged for commit : \n${files}]`);
+    if (files)
+      log.warn(`[${PKG_NAME} changes not staged for commit : \n${files}]`);
     const checking = ora();
     checking.start(`执行 ${PKG_NAME} 代码提交检查`);
     const { results, errorCount, warningCount, runErrors } = await scan({

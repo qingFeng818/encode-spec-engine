@@ -76,7 +76,9 @@ program
     .description('commit message 检查: git commit 是对 commit message 进行规范检查')
     .action(async () => {
     await installDepsIfThereNo();
-    const result = spawn.sync('commitlint', ['-E', 'HUSKY_GIT_PARAMS'], { stdio: 'inherit' });
+    const result = spawn.sync('commitlint', ['-E', 'HUSKY_GIT_PARAMS'], {
+        stdio: 'inherit',
+    });
     if (result.status !== 0)
         process.exit(result.status);
 });

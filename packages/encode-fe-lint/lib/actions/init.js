@@ -71,19 +71,21 @@ export default async (options) => {
     else {
         config.enableESLint = true;
     }
-    if (options.eslintType &&
-        PROJECT_TYPES.find((choice) => choice.value === options.eslintType)) {
+    const isValidEslintType = options.eslintType &&
+        PROJECT_TYPES.find((choice) => choice.value === options.eslintType);
+    const isValidEslintConfigFormat = options.eslintConfigFormat &&
+        ESLINT_CONFIG_FORMATS.find((choice) => choice.value === options.eslintConfigFormat);
+    if (isValidEslintType && isValidEslintConfigFormat) {
         config.eslintType = options.eslintType;
-    }
-    else {
-        config.eslintType = await chooseEslintType();
-    }
-    if (options.eslintConfigFormat &&
-        ESLINT_CONFIG_FORMATS.find((choice) => choice.value === options.eslintConfigFormat)) {
         config.eslintConfigFormat = options.eslintConfigFormat;
     }
     else {
-        config.eslintConfigFormat = await chooseEslintConfigFormat();
+        config.eslintType = isValidEslintType
+            ? options.eslintType
+            : await chooseEslintType();
+        config.eslintConfigFormat = isValidEslintConfigFormat
+            ? options.eslintConfigFormat
+            : await chooseEslintConfigFormat();
     }
     if (typeof options.enableStylelint === 'boolean') {
         config.enableStylelint = options.enableStylelint;

@@ -1,2 +1,6 @@
 packages:
-  - 'packages/*'
+  - packages/*
+
+overrides:
+  basix-utils: link:../basix/packages/basix-utils
+  package.json: link:../../Library/pnpm/global/5/node_modules/packages/basix-utils/package.json
