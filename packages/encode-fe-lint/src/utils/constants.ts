@@ -3,10 +3,7 @@ import fs from 'fs-extra';
 
 // 读取 package.json
 const pkg: Record<string, any> = JSON.parse(
-  fs.readFileSync(
-    fileURLToPath(new URL('../../package.json', import.meta.url)),
-    'utf8',
-  ),
+  fs.readFileSync(fileURLToPath(new URL('../../package.json', import.meta.url)), 'utf8'),
 );
 
 export enum UNICODE {

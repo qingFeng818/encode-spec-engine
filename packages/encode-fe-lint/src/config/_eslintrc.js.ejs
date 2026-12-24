@@ -1,8 +1,8 @@
 module.exports = {
   extends: [
     '<%= eslintType === 'index' ? 'encode-eslint-config' : `encode-eslint-config/${eslintType}` %>',
-<%_ if (enablePrettier) { _%>
+    <%_ if (enablePrettier) { _%>
     'prettier',
-<%_ } _%>
+    <%_ } _%>
   ],
 };

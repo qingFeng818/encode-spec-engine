@@ -3,8 +3,7 @@ import fs from 'fs-extra';
 import { glob } from 'glob';
 import path from 'path';
 import { fileURLToPath } from 'url';
-import type { Config, PKG, ScanOptions } from '../../types.js';
-import { getESLintConfigType } from './getESLintConfigType.js';
+import type { Config, PKG, ScanOptions } from '../../types.ts';
 import prettier from 'prettier';
 
 export function getESLintConfig(opts: ScanOptions, pkg: PKG, config: Config): ESLint.Options {
@@ -20,7 +19,9 @@ export function getESLintConfig(opts: ScanOptions, pkg: PKG, config: Config): ES
   if (config.eslintOptions) {
     Object.assign(lintConfig, config.eslintOptions);
   } else {
-    const lintConfigFiles = glob.sync('.eslintrc?(.@(js|cjs|yaml|yml|json))', { cwd });
+    const lintConfigFiles = glob.sync('.eslintrc?(.@(js|cjs|yaml|yml|json))', {
+      cwd,
+    });
     const getIgnorePatterns = () => {
       const ignoreFilePath = fileURLToPath(
         new URL('../../config/_eslintignore.ejs', import.meta.url),

@@ -1,10 +1,10 @@
 import { ESLint } from 'eslint';
 import fg from 'fast-glob';
 import { extname } from 'path';
-import { Config, PKG, ScanOptions } from '../../types.js';
-import { ESLINT_FILE_EXT, ESLINT_IGNORE_PATTERN } from '../../utils/constants.js';
-import { formatESLintResults } from './formatESLintResults.js';
-import { getESLintConfig } from './getESLintConfig.js';
+import type { Config, PKG, ScanOptions } from '../../types.ts';
+import { ESLINT_FILE_EXT, ESLINT_IGNORE_PATTERN } from '../../utils/constants.ts';
+import { formatESLintResults } from './formatESLintResults.ts';
+import { getESLintConfig } from './getESLintConfig.ts';
 
 export interface DoESLintOptions extends ScanOptions {
   pkg: PKG;

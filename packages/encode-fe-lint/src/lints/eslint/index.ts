@@ -1,3 +1,3 @@
-export * from './getESLintConfig.js';
-export * from './formatESLintResults.js';
-export * from './doEslint.js';
+export * from './getESLintConfig.ts';
+export * from './formatESLintResults.ts';
+export * from './doEslint.ts';

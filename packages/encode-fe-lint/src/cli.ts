@@ -4,17 +4,17 @@ import fs from 'fs-extra';
 import ora from 'ora';
 import { glob } from 'glob';
 import { execSync } from 'child_process';
-import scan from './actions/scan.js';
-import update from './actions/update.js';
-import log from './utils/log.js';
-import printReport from './utils/print-report.js';
-import { getCommitFiles, getAmendFiles } from './utils/git.js';
-import npmType from './utils/npm-type.js';
+import scan from './actions/scan.ts';
+import update from './actions/update.ts';
+import log from './utils/log.ts';
+import printReport from './utils/print-report.ts';
+import { getCommitFiles, getAmendFiles } from './utils/git.ts';
+import npmType from './utils/npm-type.ts';
 import { program } from 'commander';
 import spawn from 'cross-spawn';
-import init from './actions/init.js';
-import generateTemplate from './utils/generate-template.js';
-import { PKG_NAME, PKG_VERSION } from './utils/constants.js';
+import init from './actions/init.ts';
+import generateTemplate from './utils/generate-template.ts';
+import { PKG_NAME, PKG_VERSION } from './utils/constants.ts';
 
 const cwd = process.cwd();
 
@@ -27,9 +27,7 @@ const installDepsIfThereNo = async () => {
   const nodeModulesPath = path.resolve(cwd, 'node_modules');
   if (!fs.existsSync(nodeModulesPath) && lintConfigFiles.length > 0) {
     const npm = await npmType;
-    log.info(
-      `使用项目 lint 配置，检测到项目未安装依赖，将进行安装执行 ${npm} install`,
-    );
+    log.info(`使用项目 lint 配置，检测到项目未安装依赖，将进行安装执行 ${npm} install`);
     execSync(`cd ${cwd} && ${npm} install`);
   }
 };
@@ -40,9 +38,7 @@ program.version(PKG_VERSION).description(
 );
 program
   .command('init')
-  .description(
-    '一键接入, 为项目初始化规约工具和配置，可以根据项目类型和需求进行定制',
-  )
+  .description('一键接入, 为项目初始化规约工具和配置，可以根据项目类型和需求进行定制')
   .option('--vscode', '写入.vscode/settings.json配置')
   .action(async (cmd) => {
     if (cmd.vscode) {
@@ -85,9 +81,7 @@ program
 
 program
   .command('commit-msg-scan')
-  .description(
-    'commit message 检查: git commit 是对 commit message 进行规范检查',
-  )
+  .description('commit message 检查: git commit 是对 commit message 进行规范检查')
   .action(async () => {
     await installDepsIfThereNo();
     const result = spawn.sync('commitlint', ['-E', 'HUSKY_GIT_PARAMS'], {
@@ -99,16 +93,12 @@ program
 program
   .command('commit-file-scan')
   .description('代码提交检查: git commit 时对提交代码进行规范问题扫描')
-  .option(
-    '-s, --strict',
-    '严格模式, 对warn 和 error 问题都卡口， 默认仅对 error 问题卡口',
-  )
+  .option('-s, --strict', '严格模式, 对warn 和 error 问题都卡口， 默认仅对 error 问题卡口')
   .action(async (cmd) => {
     await installDepsIfThereNo();
 
     const files = await getAmendFiles();
-    if (files)
-      log.warn(`[${PKG_NAME} changes not staged for commit : \n${files}]`);
+    if (files) log.warn(`[${PKG_NAME} changes not staged for commit : \n${files}]`);
     const checking = ora();
     checking.start(`执行 ${PKG_NAME} 代码提交检查`);
     const { results, errorCount, warningCount, runErrors } = await scan({

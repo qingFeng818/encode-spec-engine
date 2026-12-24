@@ -1,8 +1,19 @@
 import fs from 'fs-extra';
 import path from 'path';
-import { doESLint, doMarkdownlint, doPrettier, doStylelint } from '../lints/index.js';
-import type { Config, PKG, ScanOptions, ScanReport, ScanResult } from '../types.js';
-import { PKG_NAME } from '../utils/constants.js';
+import {
+  doESLint,
+  doMarkdownlint,
+  doPrettier,
+  doStylelint,
+} from '../lints/index.ts';
+import type {
+  Config,
+  PKG,
+  ScanOptions,
+  ScanReport,
+  ScanResult,
+} from '../types.ts';
+import { PKG_NAME } from '../utils/constants.ts';
 
 export default async (options: ScanOptions): Promise<ScanReport> => {
   const { cwd, fix, outputReport, config: scanConfig } = options;
@@ -14,8 +25,11 @@ export default async (options: ScanOptions): Promise<ScanReport> => {
     return config.default || config;
   };
 
-  const pkg: PKG = JSON.parse(await fs.readFile(path.resolve(cwd, 'package.json'), 'utf8'));
-  const config: Config = scanConfig || (await readConfigFile(`${PKG_NAME}.config.js`));
+  const pkg: PKG = JSON.parse(
+    await fs.readFile(path.resolve(cwd, 'package.json'), 'utf8'),
+  );
+  const config: Config =
+    scanConfig || (await readConfigFile(`${PKG_NAME}.config.js`));
   const runErrors: Error[] = [];
   let results: ScanResult[] = [];
 
@@ -43,7 +57,11 @@ export default async (options: ScanOptions): Promise<ScanReport> => {
 
   if (config.enableMarkdownlint !== false) {
     try {
-      const markdownlintResults = await doMarkdownlint({ ...options, pkg, config });
+      const markdownlintResults = await doMarkdownlint({
+        ...options,
+        pkg,
+        config,
+      });
       results = results.concat(markdownlintResults);
     } catch (e) {
       runErrors.push(e as Error);
@@ -57,8 +75,14 @@ export default async (options: ScanOptions): Promise<ScanReport> => {
 
   return {
     results,
-    errorCount: results.reduce((count, { errorCount }) => count + errorCount, 0),
-    warningCount: results.reduce((count, { warningCount }) => count + warningCount, 0),
+    errorCount: results.reduce(
+      (count, { errorCount }) => count + errorCount,
+      0,
+    ),
+    warningCount: results.reduce(
+      (count, { warningCount }) => count + warningCount,
+      0,
+    ),
     runErrors,
   };
 };
