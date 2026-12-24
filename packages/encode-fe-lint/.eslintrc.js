@@ -1,6 +1,3 @@
-module.exports = {
-  extends: [
-    'encode-eslint-config/vue',
-    'prettier',
-  ],
+export default {
+  extends: ['encode-eslint-config/typescript/vue', 'prettier'],
 };

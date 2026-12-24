@@ -56,7 +56,7 @@ const uselessConfigPatterns = [
 
 const checkUselessConfig = (cwd: string): string[] => {
   return uselessConfigPatterns.flatMap((pattern) =>
-    glob.sync(pattern, { cwd }),
+    glob.sync(pattern, { cwd })
   );
 };
 
@@ -72,7 +72,7 @@ const checkReWriteConfig = (cwd: string) => {
       // 这两类文件已存在时不会写入
       .filter(
         (filename) =>
-          !['encode-cli-lint.config.js', '.editorconfig'].includes(filename),
+          !['encode-cli-lint.config.js', '.editorconfig'].includes(filename)
       )
       .filter((filename) => fs.existsSync(path.resolve(cwd, filename)))
   );
@@ -83,12 +83,12 @@ export default async (cwd: string, rewriteConfig?: boolean) => {
   const pkg: PKG = fs.readJSONSync(pkgPath);
   const dependencies = [].concat(
     Object.keys(pkg.dependencies || {}),
-    Object.keys(pkg.devDependencies || []),
+    Object.keys(pkg.devDependencies || [])
   );
   const willRemovePackage = dependencies.filter(
     (name) =>
       packageNamesToRemove.includes(name) ||
-      packagePrefixesToRemove.some((prefix) => name.startsWith(prefix)),
+      packagePrefixesToRemove.some((prefix) => name.startsWith(prefix))
   );
   const uselessConfig = checkUselessConfig(cwd);
   const willRewriteConfig = checkReWriteConfig(cwd);
@@ -97,7 +97,7 @@ export default async (cwd: string, rewriteConfig?: boolean) => {
 
   if (willChangeCount > 0) {
     log.warn(
-      `检测到项目中存在可能与 ${PKG_NAME} 冲突的依赖和配置，为保证正常运行将`,
+      `检测到项目中存在可能与 ${PKG_NAME} 冲突的依赖和配置，为保证正常运行将`
     );
 
     if (willRemovePackage.length > 0) {
@@ -141,7 +141,7 @@ export default async (cwd: string, rewriteConfig?: boolean) => {
   fs.writeFileSync(
     path.resolve(cwd, 'package.json'),
     JSON.stringify(pkg, null, 2),
-    'utf8',
+    'utf8'
   );
   return pkg;
 };

@@ -30,7 +30,7 @@ const mergeVSCodeConfig = (filepath: string, content: string) => {
         }
       }),
       null,
-      2,
+      2
     );
   } catch (error) {
     // 已有配置可能带注释（JSONC）无法解析，此时保留原文件，避免被覆盖成空
@@ -42,7 +42,7 @@ const mergeVSCodeConfig = (filepath: string, content: string) => {
 export default (
   cwd: string,
   data: Record<string, any> = {},
-  vscode?: boolean,
+  vscode?: boolean
 ) => {
   const templates = glob.sync(`${vscode ? '_vscode' : '**'}/*.ejs`, {
     cwd: templatePath,
@@ -77,12 +77,12 @@ export default (
         stylelintExt: STYLELINT_FILE_EXT,
         stylelintIgnores: STYLELINT_IGNORE_PATTERN,
         markdownLintIgnores: MARKDOWN_LINT_IGNORE_PATTERN,
-      },
+      }
     );
     fs.outputFileSync(
       filepath,
       /^_vscode/.test(name) ? mergeVSCodeConfig(filepath, content) : content,
-      'utf8',
+      'utf8'
     );
   }
 };

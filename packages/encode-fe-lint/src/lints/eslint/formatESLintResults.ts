@@ -4,7 +4,7 @@ import type { ScanResult } from '../../types.js';
 export function formatESLintResults(
   results: ESLint.LintResult[],
   quiet: boolean,
-  eslint: ESLint,
+  eslint: ESLint
 ): ScanResult[] {
   const rulesMeta = eslint.getRulesMetaForResults(results);
 
@@ -36,6 +36,6 @@ export function formatESLintResults(
             };
           })
           .filter(({ errored }) => (quiet ? errored : true)),
-      }),
+      })
     );
 }

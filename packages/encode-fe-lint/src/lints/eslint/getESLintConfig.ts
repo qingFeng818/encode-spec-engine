@@ -6,7 +6,11 @@ import { fileURLToPath } from 'url';
 import type { Config, PKG, ScanOptions } from '../../types.ts';
 import prettier from 'prettier';
 
-export function getESLintConfig(opts: ScanOptions, pkg: PKG, config: Config): ESLint.Options {
+export function getESLintConfig(
+  opts: ScanOptions,
+  pkg: PKG,
+  config: Config
+): ESLint.Options {
   const { cwd, fix, ignore, cache } = opts;
   const lintConfig: ESLint.Options = {
     cwd,
@@ -24,7 +28,7 @@ export function getESLintConfig(opts: ScanOptions, pkg: PKG, config: Config): ES
     });
     const getIgnorePatterns = () => {
       const ignoreFilePath = fileURLToPath(
-        new URL('../../config/_eslintignore.ejs', import.meta.url),
+        new URL('../../config/_eslintignore.ejs', import.meta.url)
       );
       const fileContent = fs.readFileSync(ignoreFilePath, 'utf8');
       const ignorePatterns = fileContent

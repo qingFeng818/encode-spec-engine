@@ -4,7 +4,10 @@ import * as markdownlint from 'markdownlint';
 import { lint } from 'markdownlint/promise';
 import { extname, join } from 'path';
 import { Config, PKG, ScanOptions } from '../../types.js';
-import { MARKDOWN_LINT_FILE_EXT, MARKDOWN_LINT_IGNORE_PATTERN } from '../../utils/constants.js';
+import {
+  MARKDOWN_LINT_FILE_EXT,
+  MARKDOWN_LINT_IGNORE_PATTERN,
+} from '../../utils/constants.js';
 import { formatMarkdownlintResults } from './formatMarkdownlintResults.js';
 import { getMarkdownlintConfig } from './getMarkdownlintConfig.js';
 
@@ -17,11 +20,15 @@ export async function doMarkdownlint(options: DoMarkdownlintOptions) {
   let files: string[];
 
   if (options.files) {
-    files = options.files.filter((name) => MARKDOWN_LINT_FILE_EXT.includes(extname(name)));
+    files = options.files.filter((name) =>
+      MARKDOWN_LINT_FILE_EXT.includes(extname(name))
+    );
   } else {
     const pattern = join(
       options.include,
-      `**/*.{${MARKDOWN_LINT_FILE_EXT.map((t) => t.replace(/^\./, '')).join(',')}}`,
+      `**/*.{${MARKDOWN_LINT_FILE_EXT.map((t) => t.replace(/^\./, '')).join(
+        ','
+      )}}`
     );
     files = await fg(pattern, {
       cwd: options.cwd,

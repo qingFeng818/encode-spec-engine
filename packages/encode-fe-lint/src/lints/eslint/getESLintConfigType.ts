@@ -9,13 +9,22 @@ export function getESLintConfigType(cwd: string, pkg: PKG): string {
   const language = tsFiles.length > 0 ? 'typescript' : '';
   let dsl = '';
 
-  if (reactFiles.length > 0 || dependencies.some((name) => /^react(-|$)/.test(name))) {
+  if (
+    reactFiles.length > 0 ||
+    dependencies.some((name) => /^react(-|$)/.test(name))
+  ) {
     dsl = 'react';
-  } else if (vueFiles.length > 0 || dependencies.some((name) => /^vue(-|$)/.test(name))) {
+  } else if (
+    vueFiles.length > 0 ||
+    dependencies.some((name) => /^vue(-|$)/.test(name))
+  ) {
     dsl = 'vue';
   } else if (dependencies.some((name) => /^rax(-|$)/.test(name))) {
     dsl = 'rax';
   }
 
-  return 'eslint-config-encode/' + `${language}/${dsl}`.replace(/\/$/, '/index').replace(/^\//, '');
+  return (
+    'eslint-config-encode/' +
+    `${language}/${dsl}`.replace(/\/$/, '/index').replace(/^\//, '')
+  );
 }

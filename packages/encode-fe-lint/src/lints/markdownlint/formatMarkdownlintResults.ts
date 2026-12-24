@@ -3,7 +3,7 @@ import type { ScanResult } from '../../types.js';
 
 export function formatMarkdownlintResults(
   results: markdownlint.LintResults,
-  quiet: boolean,
+  quiet: boolean
 ): ScanResult[] {
   const parsedResults = [];
 
@@ -13,7 +13,14 @@ export function formatMarkdownlintResults(
     let warningCount = 0;
     let fixableWarningCount = 0;
     const messages = results[file].map(
-      ({ lineNumber, ruleNames, ruleDescription, ruleInformation, errorRange, fixInfo }) => {
+      ({
+        lineNumber,
+        ruleNames,
+        ruleDescription,
+        ruleInformation,
+        errorRange,
+        fixInfo,
+      }) => {
         if (fixInfo) fixableWarningCount++;
         warningCount++;
 
@@ -25,7 +32,7 @@ export function formatMarkdownlintResults(
           message: ruleDescription,
           errored: false,
         };
-      },
+      }
     );
 
     parsedResults.push({
