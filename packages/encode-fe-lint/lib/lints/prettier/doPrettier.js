@@ -1,5 +1,5 @@
 import fg from 'fast-glob';
-import { readFile, writeFile } from 'fs-extra';
+import fs from 'fs-extra';
 import { extname, join } from 'path';
 import prettier from 'prettier';
 import { PRETTIER_FILE_EXT, PRETTIER_IGNORE_PATTERN } from '../../utils/constants.js';
@@ -15,14 +15,14 @@ export async function doPrettier(options) {
 }
 async function formatFile(filepath) {
     try {
-        const text = await readFile(filepath, 'utf8');
+        const text = await fs.readFile(filepath, 'utf8');
         const options = (await prettier.resolveConfig(filepath)) ?? {};
         const formatted = await prettier.format(text, {
             ...options,
             filepath,
         });
         if (formatted !== text) {
-            await writeFile(filepath, formatted, 'utf8');
+            await fs.writeFile(filepath, formatted, 'utf8');
         }
     }
     catch (error) {

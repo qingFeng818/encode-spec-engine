@@ -1,5 +1,5 @@
 import fg from 'fast-glob';
-import { readFile, writeFile } from 'fs-extra';
+import fs from 'fs-extra';
 import * as markdownlint from 'markdownlint';
 import { lint } from 'markdownlint/promise';
 import { extname, join } from 'path';
@@ -35,10 +35,10 @@ export async function doMarkdownlint(options) {
 async function formatMarkdownFile(filename, errors) {
     const fixes = errors?.filter((error) => error.fixInfo);
     if (fixes?.length > 0) {
-        const originalText = await readFile(filename, 'utf8');
+        const originalText = await fs.readFile(filename, 'utf8');
         const fixedText = markdownlint.applyFixes(originalText, fixes);
         if (originalText !== fixedText) {
-            await writeFile(filename, fixedText, 'utf8');
+            await fs.writeFile(filename, fixedText, 'utf8');
             return errors.filter((error) => !error.fixInfo);
         }
     }

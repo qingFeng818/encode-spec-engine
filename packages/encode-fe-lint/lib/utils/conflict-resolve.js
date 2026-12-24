@@ -1,4 +1,5 @@
 import path from 'path';
+import { fileURLToPath } from 'url';
 import fs from 'fs-extra';
 import { glob } from 'glob';
 import inquirer from 'inquirer';
@@ -45,11 +46,14 @@ const checkUselessConfig = (cwd) => {
     return uselessConfigPatterns.flatMap((pattern) => glob.sync(pattern, { cwd }));
 };
 const checkReWriteConfig = (cwd) => {
-    return glob
-        .sync('**/*.ejs', { cwd: path.resolve(__dirname, '../config') })
+    return (glob
+        .sync('**/*.ejs', {
+        cwd: fileURLToPath(new URL('../config', import.meta.url)),
+    })
         .map((name) => name.replace(/^_/, '.').replace(/\.ejs$/, ''))
         .filter((filename) => !filename.startsWith('.vscode/'))
-        .filter((filename) => fs.existsSync(path.resolve(cwd, filename)));
+        .filter((filename) => !['encode-cli-lint.config.js', '.editorconfig'].includes(filename))
+        .filter((filename) => fs.existsSync(path.resolve(cwd, filename))));
 };
 export default async (cwd, rewriteConfig) => {
     const pkgPath = path.resolve(cwd, 'package.json');
@@ -83,13 +87,11 @@ export default async (cwd, rewriteConfig) => {
             if (!isOverWrite)
                 process.exit(0);
         }
-        else if (!rewriteConfig) {
+        else if (!rewriteConfig)
             process.exit(0);
-        }
     }
-    for (const name of uselessConfig) {
+    for (const name of uselessConfig)
         fs.removeSync(path.resolve(cwd, name));
-    }
     delete pkg.eslintConfig;
     delete pkg.eslintIgnore;
     delete pkg.stylelint;

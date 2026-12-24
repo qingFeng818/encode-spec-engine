@@ -1,4 +1,5 @@
 import path from 'path';
+import { fileURLToPath } from 'url';
 import fs from 'fs-extra';
 import { glob } from 'glob';
 import inquirer from 'inquirer';
@@ -62,10 +63,17 @@ const checkUselessConfig = (cwd: string): string[] => {
 const checkReWriteConfig = (cwd: string) => {
   return (
     glob
-      .sync('**/*.ejs', { cwd: path.resolve(__dirname, '../config') })
+      .sync('**/*.ejs', {
+        cwd: fileURLToPath(new URL('../config', import.meta.url)),
+      })
       .map((name) => name.replace(/^_/, '.').replace(/\.ejs$/, ''))
       // .vscode 下是合并写入，不会被覆盖
       .filter((filename) => !filename.startsWith('.vscode/'))
+      // 这两类文件已存在时不会写入
+      .filter(
+        (filename) =>
+          !['encode-cli-lint.config.js', '.editorconfig'].includes(filename),
+      )
       .filter((filename) => fs.existsSync(path.resolve(cwd, filename)))
   );
 };
@@ -113,16 +121,11 @@ export default async (cwd: string, rewriteConfig?: boolean) => {
         name: 'isOverWrite',
         message: '请确认是否继续：',
       });
-
       if (!isOverWrite) process.exit(0);
-    } else if (!rewriteConfig) {
-      process.exit(0);
-    }
+    } else if (!rewriteConfig) process.exit(0);
   }
 
-  for (const name of uselessConfig) {
-    fs.removeSync(path.resolve(cwd, name));
-  }
+  for (const name of uselessConfig) fs.removeSync(path.resolve(cwd, name));
 
   delete pkg.eslintConfig;
   delete pkg.eslintIgnore;

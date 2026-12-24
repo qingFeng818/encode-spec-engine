@@ -2,6 +2,7 @@ import { ESLint } from 'eslint';
 import fs from 'fs-extra';
 import { glob } from 'glob';
 import path from 'path';
+import { fileURLToPath } from 'url';
 import type { Config, PKG, ScanOptions } from '../../types.js';
 import { getESLintConfigType } from './getESLintConfigType.js';
 import prettier from 'prettier';
@@ -21,7 +22,9 @@ export function getESLintConfig(opts: ScanOptions, pkg: PKG, config: Config): ES
   } else {
     const lintConfigFiles = glob.sync('.eslintrc?(.@(js|cjs|yaml|yml|json))', { cwd });
     const getIgnorePatterns = () => {
-      const ignoreFilePath = path.resolve(__dirname, '../config/_eslintignore.ejs');
+      const ignoreFilePath = fileURLToPath(
+        new URL('../../config/_eslintignore.ejs', import.meta.url),
+      );
       const fileContent = fs.readFileSync(ignoreFilePath, 'utf8');
       const ignorePatterns = fileContent
         .split(/\r?\n/)

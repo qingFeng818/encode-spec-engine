@@ -1,9 +1,12 @@
-import path from 'path';
+import { fileURLToPath } from 'url';
 import fs from 'fs-extra';
 
 // 读取 package.json
 const pkg: Record<string, any> = JSON.parse(
-  fs.readFileSync(path.join(__dirname, '../../package.json'), 'utf8'),
+  fs.readFileSync(
+    fileURLToPath(new URL('../../package.json', import.meta.url)),
+    'utf8',
+  ),
 );
 
 export enum UNICODE {

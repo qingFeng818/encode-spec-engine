@@ -1,6 +1,6 @@
-import path from 'path';
+import { fileURLToPath } from 'url';
 import fs from 'fs-extra';
-const pkg = JSON.parse(fs.readFileSync(path.join(__dirname, '../../package.json'), 'utf8'));
+const pkg = JSON.parse(fs.readFileSync(fileURLToPath(new URL('../../package.json', import.meta.url)), 'utf8'));
 export var UNICODE;
 (function (UNICODE) {
     UNICODE["success"] = "\u2714";

@@ -1,5 +1,5 @@
 import fg from 'fast-glob';
-import { readFile, writeFile } from 'fs-extra';
+import fs from 'fs-extra';
 import { extname, join } from 'path';
 import prettier from 'prettier';
 import { ScanOptions } from '../../types.js';
@@ -23,7 +23,7 @@ export async function doPrettier(options: DoPrettierOptions) {
 
 async function formatFile(filepath: string) {
   try {
-    const text = await readFile(filepath, 'utf8');
+    const text = await fs.readFile(filepath, 'utf8');
     const options = (await prettier.resolveConfig(filepath)) ?? {};
 
     const formatted = await prettier.format(text, {
@@ -32,7 +32,7 @@ async function formatFile(filepath: string) {
     });
 
     if (formatted !== text) {
-      await writeFile(filepath, formatted, 'utf8');
+      await fs.writeFile(filepath, formatted, 'utf8');
     }
   } catch (error) {
     console.error(`❌ 格式化失败: ${filepath}`, error.message);
