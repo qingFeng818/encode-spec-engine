@@ -23,8 +23,9 @@ const packageNamesToRemove = [
 
 const packagePrefixesToRemove = [
   '@commitlint/',
-  '@typescript-eslint/',
   '@eslint/',
+  '@prettier/',
+  '@typescript-eslint/',
   'eslint-',
   'stylelint-',
   'markdownlint-',
@@ -32,26 +33,41 @@ const packagePrefixesToRemove = [
   'prettier-plugin-',
 ];
 
+const uselessConfigPatterns = [
+  // ESLint：兼容 .eslintrc 系列与 flat config
+  '.eslintrc?(.@(js|cjs|mjs|yaml|yml|json))',
+  'eslint.config.@(js|cjs|mjs|ts)',
+  // Stylelint
+  '.stylelintrc?(.@(js|cjs|mjs|yaml|yml|json))',
+  'stylelint.config.@(js|cjs|mjs|ts)',
+  // Markdownlint
+  '.markdownlint@(rc|.@(json|jsonc|yaml|yml))',
+  // Prettier
+  '.prettierrc?(.@(js|cjs|mjs|ts|yaml|yml|json|json5|toml))',
+  'prettier.config.@(js|cjs|mjs|ts)',
+  // Commitlint
+  '.commitlintrc?(.@(js|cjs|mjs|json|yaml|yml))',
+  // TSLint
+  'tslint.@(yaml|yml|json)',
+  // 旧版 kylerc
+  '.kylerc?(.@(yaml|yml|json))',
+];
+
 const checkUselessConfig = (cwd: string): string[] => {
-  return []
-    .concat(glob.sync('.eslintrc?(.@(yaml|yml|json))', { cwd }))
-    .concat(glob.sync('.stylelintrc?(.@(yaml|yml|json))', { cwd }))
-    .concat(glob.sync('.markdownlint@(rc|.@(yaml|yml|jsonc))', { cwd }))
-    .concat(
-      glob.sync(
-        '.prettierrc?(.@(cjs|config.js|config.cjs|yaml|yml|json|json5|toml))',
-        { cwd },
-      ),
-    )
-    .concat(glob.sync('tslint.@(yaml|yml|json)', { cwd }))
-    .concat(glob.sync('.kylerc?(.@(yaml|yml|json))', { cwd }));
+  return uselessConfigPatterns.flatMap((pattern) =>
+    glob.sync(pattern, { cwd }),
+  );
 };
 
 const checkReWriteConfig = (cwd: string) => {
-  return glob
-    .sync('**/*.ejs', { cwd: path.resolve(__dirname, '../config') })
-    .map((name) => name.replace(/^_/, '.').replace(/\.ejs$/, ''))
-    .filter((filename) => fs.existsSync(path.resolve(cwd, filename)));
+  return (
+    glob
+      .sync('**/*.ejs', { cwd: path.resolve(__dirname, '../config') })
+      .map((name) => name.replace(/^_/, '.').replace(/\.ejs$/, ''))
+      // .vscode 下是合并写入，不会被覆盖
+      .filter((filename) => !filename.startsWith('.vscode/'))
+      .filter((filename) => fs.existsSync(path.resolve(cwd, filename)))
+  );
 };
 
 export default async (cwd: string, rewriteConfig?: boolean) => {
@@ -67,9 +83,9 @@ export default async (cwd: string, rewriteConfig?: boolean) => {
       packagePrefixesToRemove.some((prefix) => name.startsWith(prefix)),
   );
   const uselessConfig = checkUselessConfig(cwd);
-  const reWriteConfig = checkReWriteConfig(cwd);
+  const willRewriteConfig = checkReWriteConfig(cwd);
   const willChangeCount =
-    willRemovePackage.length + uselessConfig.length + reWriteConfig.length;
+    willRemovePackage.length + uselessConfig.length + willRewriteConfig.length;
 
   if (willChangeCount > 0) {
     log.warn(
@@ -86,9 +102,9 @@ export default async (cwd: string, rewriteConfig?: boolean) => {
       log.warn(JSON.stringify(uselessConfig, null, 2));
     }
 
-    if (reWriteConfig.length > 0) {
+    if (willRewriteConfig.length > 0) {
       log.warn('覆盖以下配置文件：');
-      log.warn(JSON.stringify(reWriteConfig, null, 2));
+      log.warn(JSON.stringify(willRewriteConfig, null, 2));
     }
 
     if (typeof rewriteConfig === 'undefined') {
@@ -99,7 +115,7 @@ export default async (cwd: string, rewriteConfig?: boolean) => {
       });
 
       if (!isOverWrite) process.exit(0);
-    } else if (!reWriteConfig) {
+    } else if (!rewriteConfig) {
       process.exit(0);
     }
   }
@@ -111,6 +127,10 @@ export default async (cwd: string, rewriteConfig?: boolean) => {
   delete pkg.eslintConfig;
   delete pkg.eslintIgnore;
   delete pkg.stylelint;
+  delete pkg.prettier;
+  delete pkg.markdownlint;
+  delete pkg.commitlint;
+  delete pkg.husky;
   for (const name of willRemovePackage) {
     delete (pkg.dependencies || {})[name];
     delete (pkg.devDependencies || {})[name];

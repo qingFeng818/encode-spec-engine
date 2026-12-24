@@ -5,7 +5,9 @@ import npmType from '../utils/npm-type.js';
 import { PKG_NAME, PKG_VERSION } from '../utils/constants.js';
 const checkLatestVersion = async () => {
     const npm = await npmType;
-    const latestVersion = execSync(`${npm} view ${PKG_NAME} version`).toString('utf-8').trim();
+    const latestVersion = execSync(`${npm} view ${PKG_NAME} version`)
+        .toString('utf-8')
+        .trim();
     if (PKG_VERSION === latestVersion)
         return null;
     const compareArr = PKG_VERSION.split('.').map(Number);

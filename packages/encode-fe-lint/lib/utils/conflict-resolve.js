@@ -15,28 +15,40 @@ const packageNamesToRemove = [
     'prettier',
     'stylelint',
     'tslint',
+    'lint-staged',
+    'simple-git-hooks',
 ];
 const packagePrefixesToRemove = [
     '@commitlint/',
+    '@eslint/',
+    '@prettier/',
     '@typescript-eslint/',
     'eslint-',
     'stylelint-',
     'markdownlint-',
     'commitlint-',
+    'prettier-plugin-',
+];
+const uselessConfigPatterns = [
+    '.eslintrc?(.@(js|cjs|mjs|yaml|yml|json))',
+    'eslint.config.@(js|cjs|mjs|ts)',
+    '.stylelintrc?(.@(js|cjs|mjs|yaml|yml|json))',
+    'stylelint.config.@(js|cjs|mjs|ts)',
+    '.markdownlint@(rc|.@(json|jsonc|yaml|yml))',
+    '.prettierrc?(.@(js|cjs|mjs|ts|yaml|yml|json|json5|toml))',
+    'prettier.config.@(js|cjs|mjs|ts)',
+    '.commitlintrc?(.@(js|cjs|mjs|json|yaml|yml))',
+    'tslint.@(yaml|yml|json)',
+    '.kylerc?(.@(yaml|yml|json))',
 ];
 const checkUselessConfig = (cwd) => {
-    return []
-        .concat(glob.sync('.eslintrc?(.@(yaml|yml|json))', { cwd }))
-        .concat(glob.sync('.stylelintrc?(.@(yaml|yml|json))', { cwd }))
-        .concat(glob.sync('.markdownlint@(rc|.@(yaml|yml|jsonc))', { cwd }))
-        .concat(glob.sync('.prettierrc?(.@(cjs|config.js|config.cjs|yaml|yml|json|json5|toml))', { cwd }))
-        .concat(glob.sync('tslint.@(yaml|yml|json)', { cwd }))
-        .concat(glob.sync('.kylerc?(.@(yaml|yml|json))', { cwd }));
+    return uselessConfigPatterns.flatMap((pattern) => glob.sync(pattern, { cwd }));
 };
 const checkReWriteConfig = (cwd) => {
     return glob
         .sync('**/*.ejs', { cwd: path.resolve(__dirname, '../config') })
         .map((name) => name.replace(/^_/, '.').replace(/\.ejs$/, ''))
+        .filter((filename) => !filename.startsWith('.vscode/'))
         .filter((filename) => fs.existsSync(path.resolve(cwd, filename)));
 };
 export default async (cwd, rewriteConfig) => {
@@ -46,8 +58,8 @@ export default async (cwd, rewriteConfig) => {
     const willRemovePackage = dependencies.filter((name) => packageNamesToRemove.includes(name) ||
         packagePrefixesToRemove.some((prefix) => name.startsWith(prefix)));
     const uselessConfig = checkUselessConfig(cwd);
-    const reWriteConfig = checkReWriteConfig(cwd);
-    const willChangeCount = willRemovePackage.length + uselessConfig.length + reWriteConfig.length;
+    const willRewriteConfig = checkReWriteConfig(cwd);
+    const willChangeCount = willRemovePackage.length + uselessConfig.length + willRewriteConfig.length;
     if (willChangeCount > 0) {
         log.warn(`检测到项目中存在可能与 ${PKG_NAME} 冲突的依赖和配置，为保证正常运行将`);
         if (willRemovePackage.length > 0) {
@@ -58,9 +70,9 @@ export default async (cwd, rewriteConfig) => {
             log.warn('删除以下配置文件：');
             log.warn(JSON.stringify(uselessConfig, null, 2));
         }
-        if (reWriteConfig.length > 0) {
+        if (willRewriteConfig.length > 0) {
             log.warn('覆盖以下配置文件：');
-            log.warn(JSON.stringify(reWriteConfig, null, 2));
+            log.warn(JSON.stringify(willRewriteConfig, null, 2));
         }
         if (typeof rewriteConfig === 'undefined') {
             const { isOverWrite } = await inquirer.prompt({
@@ -71,7 +83,7 @@ export default async (cwd, rewriteConfig) => {
             if (!isOverWrite)
                 process.exit(0);
         }
-        else if (!reWriteConfig) {
+        else if (!rewriteConfig) {
             process.exit(0);
         }
     }
@@ -81,6 +93,10 @@ export default async (cwd, rewriteConfig) => {
     delete pkg.eslintConfig;
     delete pkg.eslintIgnore;
     delete pkg.stylelint;
+    delete pkg.prettier;
+    delete pkg.markdownlint;
+    delete pkg.commitlint;
+    delete pkg.husky;
     for (const name of willRemovePackage) {
         delete (pkg.dependencies || {})[name];
         delete (pkg.devDependencies || {})[name];

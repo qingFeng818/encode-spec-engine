@@ -30,7 +30,7 @@ export default (cwd, data, vscode) => {
         if (name.includes('eslintrc') && eslintConfigFormat === 'flat') {
             continue;
         }
-        if (name.includes('flat.config') && eslintConfigFormat === 'legacy') {
+        if (name.includes('eslint.config') && eslintConfigFormat === 'legacy') {
             continue;
         }
         const filepath = path.resolve(cwd, name.replace(/\.ejs$/, '').replace(/^_/, '.'));

@@ -44,7 +44,7 @@ export default (cwd: string, data: Record<string, any>, vscode?: boolean) => {
       // 如果是 flat 格式，跳过传统的 eslintrc 模板
       continue;
     }
-    if (name.includes('flat.config') && eslintConfigFormat === 'legacy') {
+    if (name.includes('eslint.config') && eslintConfigFormat === 'legacy') {
       // 如果是 legacy 格式，跳过 flat config 模板
       continue;
     }
