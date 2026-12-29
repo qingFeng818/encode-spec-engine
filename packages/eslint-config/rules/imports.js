@@ -6,7 +6,6 @@
  */
 
 export default {
-  plugins: ["import"],
   settings: {
     "import/ignore": [
       "node_modules",

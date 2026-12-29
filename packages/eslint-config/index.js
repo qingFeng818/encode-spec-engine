@@ -1,13 +1,10 @@
-/*
- * @Author: qingfeng818 dduuyyuu@qq.com
- * @Date: 2025-06-07 11:34:46
- * @LastEditors: qingfeng818 dduuyyuu@qq.com
- * @LastEditTime: 2025-06-07 15:32:34
- * @FilePath: \encode-spec-engine\packages\eslint-config\index.js
- * @Description: ESLint 配置入口文件，适配 ESLint v9.x Flat Config
- */
 import babelParser from "@babel/eslint-parser";
+import { fixupPluginRules } from "@eslint/compat";
+import js from "@eslint/js";
 import { defineConfig } from "eslint/config";
+import importPlugin from "eslint-plugin-import";
+import vuePlugin from "eslint-plugin-vue";
+import vueParser from "vue-eslint-parser";
 
 import bestPractices from "./rules/base/best-practices.js";
 import possibleErrors from "./rules/base/possible-errors.js";
@@ -18,19 +15,58 @@ import strict from "./rules/base/strict.js";
 import imports from "./rules/imports.js";
 import vue from "./rules/vue.js";
 
-// const __filename = fileURLToPath(import.meta.url);
+// @babel/eslint-parser 需要显式开启 jsx 语法插件才能解析 JSX
+const babelParserOptions = {
+  requireConfigFile: false,
+  babelOptions: {
+    babelrc: false,
+    configFile: false,
+    parserOpts: {
+      plugins: ["jsx"],
+    },
+  },
+};
 
 export default defineConfig([
-  // 使用 FlatCompat 转换旧格式的 extends 配置
-  // 注意：compat.extends 的参数是多个字符串，而不是一个数组
-
   {
-    name: "encode/parser",
-    linterOptions: {
-      noInlineConfig: true,
+    name: "encode/ignores",
+    ignores: [
+      "**/*.spec.js", // 所有测试文件
+      "**/*.test.js", // 所有测试文件
+      "dist/**", // 构建输出目录
+      "build/**", // 构建输出目录
+      "lib/**", // 构建输出目录
+      "static/**", // 静态资源目录
+      "node_modules/**", // Node.js 模块（默认忽略）
+      "coverage/**", // 测试覆盖率报告
+      ".git/**", // Git 目录
+      "*.min.js", // 压缩文件
+      "**/*-min.js", // 压缩文件
+      "**/*.bundle.js", // 打包产物
+      "vendor/**", // 第三方库目录
+      "public/**", // 公共资源目录
+      "demo/**", // 示例目录
+      "zip/**", // 压缩包目录
+      "sea-modules/**", // sea 模块目录
+      "APP-META/**", // 应用元信息目录
+      "test/fixtures/**", // 测试夹具
+    ],
+  },
+  js.configs.recommended,
+  {
+    name: "encode/base",
+    files: ["**/*.{js,mjs,cjs,jsx}"],
+    languageOptions: {
+      parser: babelParser,
+      parserOptions: babelParserOptions,
+    },
+    plugins: {
+      // eslint-plugin-import 2.x 仍在读取 ESLint v10 已移除的 context.parserOptions，
+      // 通过官方兼容工具修复后再注册
+      import: fixupPluginRules(importPlugin),
+      vue: vuePlugin,
     },
     extends: [
-      "js/recommended",
       bestPractices,
       possibleErrors,
       style,
@@ -38,31 +74,21 @@ export default defineConfig([
       es6,
       strict,
       imports,
-      vue,
     ],
-    ignores: [
-      "**/*.spec.js", // 所有测试文件
-      "**/*.test.js", // 所有测试文件
-      "dist/**", // 构建输出目录
-      "build/**", // 构建输出目录
-      "static/**", // 静态资源目录
-      "node_modules/**", // Node.js 模块（默认忽略）
-      "coverage/**", // 测试覆盖率报告
-      ".git/**", // Git 目录
-      "*.min.js", // 压缩文件
-      "vendor/**", // 第三方库目录
-      "public/**", // 公共资源目录
-    ],
+  },
+  {
+    name: "encode/vue",
+    files: ["**/*.vue"],
     languageOptions: {
-      parser: babelParser,
+      parser: vueParser,
       parserOptions: {
-        requireConfigFile: false,
-        babelOptions: {
-          babelrc: false,
-          configFile: false,
-          presets: ["@babel/preset-env"],
-        },
+        parser: babelParser,
+        ...babelParserOptions,
       },
     },
+    plugins: {
+      vue: vuePlugin,
+    },
+    extends: [vue],
   },
 ]);

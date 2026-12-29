@@ -1,7 +1,10 @@
-import path from "path";
-import { fileURLToPath } from "url";
-
-const __dirname = path.dirname(fileURLToPath(import.meta.url));
+import { fixupPluginRules } from "@eslint/compat";
+import typescriptEslint from "@typescript-eslint/eslint-plugin";
+import typescriptParser from "@typescript-eslint/parser";
+import reactPlugin from "eslint-plugin-react";
+import reactHooksPlugin from "eslint-plugin-react-hooks";
+import vuePlugin from "eslint-plugin-vue";
+import vueParser from "vue-eslint-parser";
 
 const baseConfig = {
   name: "encode/base",
@@ -332,7 +335,6 @@ const styleConfig = {
     "comma-dangle": ["error", "always-multiline"],
     "comma-spacing": ["error", { before: false, after: true }],
     "comma-style": ["error", "last"],
-    "comma-linebreak": ["error", "always"],
 
     // ===== 计算属性规则 =====
     "computed-property-spacing": ["error", "never"],
@@ -546,9 +548,6 @@ const styleConfig = {
     // ===== 字符串规则 =====
     quotes: ["error", "single", { avoidEscape: true }],
 
-    // ===== JSDoc 规则 =====
-    "require-jsdoc": "off",
-
     // ===== 分号规则 =====
     semi: ["error", "always"],
     "semi-spacing": ["error", { before: false, after: true }],
@@ -626,7 +625,7 @@ const typescriptConfig = {
   name: "encode/typescript",
   files: ["**/*.{ts,tsx}"],
   languageOptions: {
-    parser: "@typescript-eslint/parser",
+    parser: typescriptParser,
     parserOptions: {
       project: "./tsconfig.json",
       createDefaultProgram: true,
@@ -638,11 +637,10 @@ const typescriptConfig = {
       extraFileExtensions: [".vue"],
     },
   },
-  plugins: ["@typescript-eslint"],
+  plugins: {
+    "@typescript-eslint": typescriptEslint,
+  },
   settings: {
-    "import/parsers": {
-      "@typescript-eslint/parser": [".ts", ".d.ts", ".tsx"],
-    },
     "import/resolver": {
       typescript: {},
     },
@@ -662,19 +660,7 @@ const typescriptConfig = {
       },
     ],
     "@typescript-eslint/ban-tslint-comment": "error",
-    "@typescript-eslint/ban-types": "off",
-    "brace-style": "off",
-    "@typescript-eslint/brace-style": [
-      "error",
-      "1tbs",
-      { allowSingleLine: true },
-    ],
     "@typescript-eslint/class-literal-property-style": ["warn", "fields"],
-    "comma-spacing": "off",
-    "@typescript-eslint/comma-spacing": [
-      "error",
-      { before: false, after: true },
-    ],
     "@typescript-eslint/consistent-type-assertions": [
       "error",
       { assertionStyle: "as", objectLiteralTypeAssertions: "never" },
@@ -690,59 +676,8 @@ const typescriptConfig = {
       { accessibility: "no-public" },
     ],
     "@typescript-eslint/explicit-module-boundary-types": "off",
-    "func-call-spacing": "off",
-    "@typescript-eslint/func-call-spacing": ["error", "never"],
-    indent: "off",
-    "@typescript-eslint/indent": [
-      "error",
-      2,
-      {
-        SwitchCase: 1,
-        VariableDeclarator: 1,
-        outerIIFEBody: 1,
-        FunctionDeclaration: { parameters: 1, body: 1 },
-        FunctionExpression: { parameters: 1, body: 1 },
-        CallExpression: { arguments: 1 },
-        ArrayExpression: 1,
-        ObjectExpression: 1,
-        ImportDeclaration: 1,
-        flatTernaryExpressions: false,
-        ignoredNodes: [
-          "JSXElement",
-          "JSXElement > *",
-          "JSXAttribute",
-          "JSXIdentifier",
-          "JSXNamespacedName",
-          "JSXMemberExpression",
-          "JSXSpreadAttribute",
-          "JSXExpressionContainer",
-          "JSXOpeningElement",
-          "JSXClosingElement",
-          "JSXText",
-          "JSXEmptyExpression",
-          "JSXSpreadChild",
-        ],
-        ignoreComments: false,
-      },
-    ],
     "init-declarations": "off",
     "@typescript-eslint/init-declarations": "off",
-    "keyword-spacing": "off",
-    "@typescript-eslint/keyword-spacing": [
-      "error",
-      {
-        before: true,
-        after: true,
-        overrides: {
-          return: { after: true },
-          throw: { after: true },
-          case: { after: true },
-        },
-      },
-    ],
-    "lines-between-class-members": "off",
-    "@typescript-eslint/lines-between-class-members": "off",
-    "@typescript-eslint/member-delimiter-style": "error",
     "@typescript-eslint/member-ordering": [
       "warn",
       {
@@ -776,8 +711,6 @@ const typescriptConfig = {
       },
     ],
     "@typescript-eslint/method-signature-style": ["warn", "property"],
-    camelcase: "off",
-    "@typescript-eslint/camelcase": "off",
     "@typescript-eslint/naming-convention": "off",
     "no-array-constructor": "off",
     "@typescript-eslint/no-array-constructor": "error",
@@ -794,10 +727,6 @@ const typescriptConfig = {
     "@typescript-eslint/no-empty-interface": "warn",
     "@typescript-eslint/no-explicit-any": "off",
     "@typescript-eslint/no-extra-non-null-assertion": "off",
-    "no-extra-parens": "off",
-    "@typescript-eslint/no-extra-parens": "off",
-    "no-extra-semi": "off",
-    "@typescript-eslint/no-extra-semi": "error",
     "@typescript-eslint/no-extraneous-class": "off",
     "@typescript-eslint/no-floating-promises": "off",
     "@typescript-eslint/no-for-in-array": "off",
@@ -816,12 +745,10 @@ const typescriptConfig = {
     ],
     "@typescript-eslint/no-non-null-asserted-optional-chain": "error",
     "@typescript-eslint/no-non-null-assertion": "off",
-    "@typescript-eslint/no-parameter-properties": "off",
     "@typescript-eslint/no-require-imports": "warn",
     "no-shadow": "off",
     "@typescript-eslint/no-shadow": "error",
     "@typescript-eslint/no-this-alias": ["warn", { allowDestructuring: true }],
-    "@typescript-eslint/no-throw-literal": "off",
     "@typescript-eslint/no-type-alias": "off",
     "@typescript-eslint/no-unnecessary-boolean-literal-compare": "off",
     "@typescript-eslint/no-unnecessary-condition": "off",
@@ -851,7 +778,6 @@ const typescriptConfig = {
         caughtErrors: "all",
       },
     ],
-    "@typescript-eslint/no-unused-vars-experimental": "off",
     "no-use-before-define": "off",
     "@typescript-eslint/no-use-before-define": [
       "error",
@@ -874,28 +800,18 @@ const typescriptConfig = {
     "@typescript-eslint/prefer-string-starts-ends-with": "off",
     "@typescript-eslint/prefer-ts-expect-error": "off",
     "@typescript-eslint/promise-function-async": "off",
-    quotes: "off",
-    "@typescript-eslint/quotes": ["error", "single", { avoidEscape: true }],
     "require-await": "off",
     "@typescript-eslint/require-await": "off",
     "@typescript-eslint/restrict-plus-operands": "warn",
     "@typescript-eslint/restrict-template-expressions": "off",
     "no-return-await": "off",
     "@typescript-eslint/return-await": "off",
-    semi: "off",
-    "@typescript-eslint/semi": ["error", "always"],
-    "space-before-function-paren": "off",
-    "@typescript-eslint/space-before-function-paren": [
-      "error",
-      { anonymous: "always", named: "never", asyncArrow: "always" },
-    ],
     "@typescript-eslint/strict-boolean-expressions": "off",
     "@typescript-eslint/switch-exhaustiveness-check": "off",
     "@typescript-eslint/triple-slash-reference": [
       "error",
       { path: "never", types: "always", lib: "always" },
     ],
-    "@typescript-eslint/type-annotation-spacing": "error",
     "@typescript-eslint/typedef": [
       "error",
       {
@@ -928,7 +844,12 @@ const reactConfig = {
       React: "readonly",
     },
   },
-  plugins: ["react", "react-hooks"],
+  plugins: {
+    // eslint-plugin-react 7.x 仍在使用 ESLint v10 已移除的 context / SourceCode API，
+    // 通过官方兼容工具修复后再注册
+    react: fixupPluginRules(reactPlugin),
+    "react-hooks": reactHooksPlugin,
+  },
   settings: {
     "import/resolver": {
       node: {
@@ -964,7 +885,6 @@ const reactConfig = {
     "react/jsx-no-undef": "error",
     "react/jsx-pascal-case": ["error", { allowAllCaps: true, ignore: [] }],
     "react/sort-prop-types": "off",
-    "react/jsx-sort-prop-types": "off",
     "react/jsx-sort-props": "off",
     "react/jsx-uses-react": "error",
     "react/jsx-uses-vars": "error",
@@ -1046,11 +966,13 @@ const vueConfig = {
   name: "encode/vue",
   files: ["**/*.vue"],
   languageOptions: {
-    parser: "vue-eslint-parser",
+    parser: vueParser,
     ecmaVersion: "latest",
     sourceType: "module",
   },
-  plugins: ["vue"],
+  plugins: {
+    vue: vuePlugin,
+  },
   rules: {
     "vue/comment-directive": "error",
     "vue/jsx-uses-vars": "error",
@@ -1096,12 +1018,6 @@ const vueConfig = {
 };
 
 const defaultConfigs = [baseConfig, es6Config, styleConfig, variablesConfig];
-  globalIgnoresConfig,
-  baseConfig,
-  es6Config,
-  styleConfig,
-  variablesConfig,
-];
 
 const typescriptConfigs = [...defaultConfigs, typescriptConfig];
 

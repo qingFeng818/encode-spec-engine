@@ -1,5 +1,4 @@
 // 最佳实践规则配置
-// 同时支持 ES Module 和 CommonJS 格式
 const config = {
   rules: {
     // 强制 getter 和 setter 在对象中成对出现
@@ -308,9 +307,3 @@ const config = {
 
 // ES Module 导出
 export default config;
-
-// CommonJS 导出（向后兼容）
-// 用于兼容 FlatCompat 等需要 CommonJS 格式的工具
-if (typeof module !== "undefined" && module.exports) {
-  module.exports = config;
-}

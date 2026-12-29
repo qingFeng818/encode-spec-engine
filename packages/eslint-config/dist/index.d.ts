@@ -1,8 +1,13 @@
 import babelParser from '@babel/eslint-parser';
+import { fixupPluginRules } from '@eslint/compat';
+import js from '@eslint/js';
 import { defineConfig } from 'eslint/config';
+import importPlugin from 'eslint-plugin-import';
+import vuePlugin from 'eslint-plugin-vue';
+import vueParser from 'vue-eslint-parser';
+import globals from 'globals';
 
 // 最佳实践规则配置
-// 同时支持 ES Module 和 CommonJS 格式
 const config = {
   rules: {
     // 强制 getter 和 setter 在对象中成对出现
@@ -15,12 +20,7 @@ const config = {
     "block-scoped-var": "error",
 
     // 强制类的方法使用 this
-    "class-methods-use-this": [
-      "off",
-      {
-        exceptMethods: [],
-      },
-    ],
+    "class-methods-use-this": ["off", { exceptMethods: [] }],
 
     // 设置圈复杂度最大值
     // @reason IDE 插件会把大段代码标红，影响编码体验，此类问题适合做后置检查
@@ -70,9 +70,7 @@ const config = {
     // 不要出现空函数
     "no-empty-function": [
       "error",
-      {
-        allow: ["arrowFunctions", "functions", "methods"],
-      },
+      { allow: ["arrowFunctions", "functions", "methods"] },
     ],
 
     // 不要在解构中出现空模式，即 {} 或 []
@@ -106,12 +104,7 @@ const config = {
     // 禁止使用较短的符号实现类型转换
     "no-implicit-coercion": [
       "off",
-      {
-        boolean: false,
-        number: true,
-        string: true,
-        allow: [],
-      },
+      { boolean: false, number: true, string: true, allow: [] },
     ],
 
     // 禁止在全局范围使用变量和函数声明
@@ -151,12 +144,7 @@ const config = {
 
     // 禁止出现多个连续空格
     // @unessential
-    "no-multi-spaces": [
-      "error",
-      {
-        ignoreEOLComments: false,
-      },
-    ],
+    "no-multi-spaces": ["error", { ignoreEOLComments: false }],
 
     // 禁止使用多行字符串
     "no-multi-str": "error",
@@ -325,12 +313,6 @@ const config = {
     yoda: "warn",
   },
 };
-
-// CommonJS 导出（向后兼容）
-// 用于兼容 FlatCompat 等需要 CommonJS 格式的工具
-if (typeof module !== "undefined" && module.exports) {
-  module.exports = config;
-}
 
 var possibleErrors = {
   rules: {
@@ -848,9 +830,6 @@ var style = {
     // 字符串优先使用单引号
     quotes: ["error", "single", { avoidEscape: true }],
 
-    // 使用 JSDoc 注释
-    "require-jsdoc": "off",
-
     // 使用分号
     // @unessential
     semi: ["error", "always"],
@@ -928,10 +907,6 @@ var style = {
 
     // ===== ESLint v9.x/v10.x 新增规则 =====
 
-    // 禁止行尾逗号在同一行
-    // @reason 行尾逗号应放在行尾，提高可读性
-    "comma-linebreak": ["error", "always"],
-
     // 强制操作符换行风格：操作符放在行尾
     // @reason 操作符放在行尾更易读，与 prettier 对齐
     "operator-linebreak": [
@@ -943,16 +918,20 @@ var style = {
 };
 
 var variables = {
-  // 预设的环境，使用这些环境中的全局变量不会被 no-undef 报错
-  // @link https://eslint.org/docs/user-guide/configuring#specifying-environments
-  env: {
-    browser: true, // 浏览器环境
-    es6: true, // ES6 语法支持
-    jasmine: true, // Jasmine 测试框架
-    jest: true, // Jest 测试框架
-    jquery: true, // jQuery 库
-    mocha: true, // Mocha 测试框架
-    node: true, // Node.js 环境
+  // 预设的全局变量，使用这些环境中的全局变量不会被 no-undef 报错
+  // @link https://eslint.org/docs/latest/use/configure/language-options
+  languageOptions: {
+    ecmaVersion: "latest",
+    sourceType: "module",
+    globals: {
+      ...globals.browser, // 浏览器环境
+      ...globals.es2021, // ES2021 全局变量
+      ...globals.jasmine, // Jasmine 测试框架
+      ...globals.jest, // Jest 测试框架
+      ...globals.jquery, // jQuery 库
+      ...globals.mocha, // Mocha 测试框架
+      ...globals.node, // Node.js 环境
+    },
   },
   rules: {
     // ===== 变量声明规则 =====
@@ -1034,9 +1013,7 @@ var es6 = {
     "arrow-body-style": [
       "off",
       "as-needed",
-      {
-        requireReturnForObjectLiteral: false,
-      },
+      { requireReturnForObjectLiteral: false },
     ],
 
     // 箭头函数-函数参数始终加上小括号
@@ -1221,7 +1198,6 @@ var strict = {
  */
 
 var imports = {
-  plugins: ["import"],
   settings: {
     "import/ignore": [
       "node_modules",
@@ -1404,8 +1380,6 @@ var imports = {
  */
 
 var vue = {
-  parser: "vue-eslint-parser",
-  plugins: ["vue"],
   rules: {
     // 给 template 提供 eslint-disable 的能力，支持如下注释：
     // eslint-disable，eslint-enable，eslint-disable-line，eslint-disable-next-line
@@ -1495,28 +1469,58 @@ var vue = {
   },
 };
 
-/*
- * @Author: qingfeng818 dduuyyuu@qq.com
- * @Date: 2025-06-07 11:34:46
- * @LastEditors: qingfeng818 dduuyyuu@qq.com
- * @LastEditTime: 2025-06-07 15:32:34
- * @FilePath: \encode-spec-engine\packages\eslint-config\index.js
- * @Description: ESLint 配置入口文件，适配 ESLint v9.x Flat Config
- */
-
-// const __filename = fileURLToPath(import.meta.url);
+// @babel/eslint-parser 需要显式开启 jsx 语法插件才能解析 JSX
+const babelParserOptions = {
+  requireConfigFile: false,
+  babelOptions: {
+    babelrc: false,
+    configFile: false,
+    parserOpts: {
+      plugins: ["jsx"],
+    },
+  },
+};
 
 var index = defineConfig([
-  // 使用 FlatCompat 转换旧格式的 extends 配置
-  // 注意：compat.extends 的参数是多个字符串，而不是一个数组
-
   {
-    name: "encode/parser",
-    linterOptions: {
-      noInlineConfig: true,
+    name: "encode/ignores",
+    ignores: [
+      "**/*.spec.js", // 所有测试文件
+      "**/*.test.js", // 所有测试文件
+      "dist/**", // 构建输出目录
+      "build/**", // 构建输出目录
+      "lib/**", // 构建输出目录
+      "static/**", // 静态资源目录
+      "node_modules/**", // Node.js 模块（默认忽略）
+      "coverage/**", // 测试覆盖率报告
+      ".git/**", // Git 目录
+      "*.min.js", // 压缩文件
+      "**/*-min.js", // 压缩文件
+      "**/*.bundle.js", // 打包产物
+      "vendor/**", // 第三方库目录
+      "public/**", // 公共资源目录
+      "demo/**", // 示例目录
+      "zip/**", // 压缩包目录
+      "sea-modules/**", // sea 模块目录
+      "APP-META/**", // 应用元信息目录
+      "test/fixtures/**", // 测试夹具
+    ],
+  },
+  js.configs.recommended,
+  {
+    name: "encode/base",
+    files: ["**/*.{js,mjs,cjs,jsx}"],
+    languageOptions: {
+      parser: babelParser,
+      parserOptions: babelParserOptions,
+    },
+    plugins: {
+      // eslint-plugin-import 2.x 仍在读取 ESLint v10 已移除的 context.parserOptions，
+      // 通过官方兼容工具修复后再注册
+      import: fixupPluginRules(importPlugin),
+      vue: vuePlugin,
     },
     extends: [
-      "js/recommended",
       config,
       possibleErrors,
       style,
@@ -1524,32 +1528,22 @@ var index = defineConfig([
       es6,
       strict,
       imports,
-      vue,
     ],
-    ignores: [
-      "**/*.spec.js", // 所有测试文件
-      "**/*.test.js", // 所有测试文件
-      "dist/**", // 构建输出目录
-      "build/**", // 构建输出目录
-      "static/**", // 静态资源目录
-      "node_modules/**", // Node.js 模块（默认忽略）
-      "coverage/**", // 测试覆盖率报告
-      ".git/**", // Git 目录
-      "*.min.js", // 压缩文件
-      "vendor/**", // 第三方库目录
-      "public/**", // 公共资源目录
-    ],
+  },
+  {
+    name: "encode/vue",
+    files: ["**/*.vue"],
     languageOptions: {
-      parser: babelParser,
+      parser: vueParser,
       parserOptions: {
-        requireConfigFile: false,
-        babelOptions: {
-          babelrc: false,
-          configFile: false,
-          presets: ["@babel/preset-env"],
-        },
+        parser: babelParser,
+        ...babelParserOptions,
       },
     },
+    plugins: {
+      vue: vuePlugin,
+    },
+    extends: [vue],
   },
 ]);
 

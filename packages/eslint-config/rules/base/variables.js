@@ -1,14 +1,20 @@
+import globals from "globals";
+
 export default {
-  // 预设的环境，使用这些环境中的全局变量不会被 no-undef 报错
-  // @link https://eslint.org/docs/user-guide/configuring#specifying-environments
-  env: {
-    browser: true, // 浏览器环境
-    es6: true, // ES6 语法支持
-    jasmine: true, // Jasmine 测试框架
-    jest: true, // Jest 测试框架
-    jquery: true, // jQuery 库
-    mocha: true, // Mocha 测试框架
-    node: true, // Node.js 环境
+  // 预设的全局变量，使用这些环境中的全局变量不会被 no-undef 报错
+  // @link https://eslint.org/docs/latest/use/configure/language-options
+  languageOptions: {
+    ecmaVersion: "latest",
+    sourceType: "module",
+    globals: {
+      ...globals.browser, // 浏览器环境
+      ...globals.es2021, // ES2021 全局变量
+      ...globals.jasmine, // Jasmine 测试框架
+      ...globals.jest, // Jest 测试框架
+      ...globals.jquery, // jQuery 库
+      ...globals.mocha, // Mocha 测试框架
+      ...globals.node, // Node.js 环境
+    },
   },
   rules: {
     // ===== 变量声明规则 =====

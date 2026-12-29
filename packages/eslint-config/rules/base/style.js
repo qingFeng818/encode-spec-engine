@@ -379,9 +379,6 @@ export default {
     // 字符串优先使用单引号
     quotes: ["error", "single", { avoidEscape: true }],
 
-    // 使用 JSDoc 注释
-    "require-jsdoc": "off",
-
     // 使用分号
     // @unessential
     semi: ["error", "always"],
@@ -458,10 +455,6 @@ export default {
     "wrap-regex": "off",
 
     // ===== ESLint v9.x/v10.x 新增规则 =====
-
-    // 禁止行尾逗号在同一行
-    // @reason 行尾逗号应放在行尾，提高可读性
-    "comma-linebreak": ["error", "always"],
 
     // 强制操作符换行风格：操作符放在行尾
     // @reason 操作符放在行尾更易读，与 prettier 对齐
