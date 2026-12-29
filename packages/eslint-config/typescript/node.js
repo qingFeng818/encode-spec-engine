@@ -1,3 +1,6 @@
-export default {
-  extends: ["./index.js", "../rules/node.js"],
-};
+import { defineConfig } from "eslint";
+export default defineConfig([
+  {
+    extends: ["./index.js", "../rules/node.js"],
+  },
+]);

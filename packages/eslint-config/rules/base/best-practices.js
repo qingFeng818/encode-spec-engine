@@ -12,12 +12,7 @@ const config = {
     "block-scoped-var": "error",
 
     // 强制类的方法使用 this
-    "class-methods-use-this": [
-      "off",
-      {
-        exceptMethods: [],
-      },
-    ],
+    "class-methods-use-this": ["off", { exceptMethods: [] }],
 
     // 设置圈复杂度最大值
     // @reason IDE 插件会把大段代码标红，影响编码体验，此类问题适合做后置检查
@@ -67,9 +62,7 @@ const config = {
     // 不要出现空函数
     "no-empty-function": [
       "error",
-      {
-        allow: ["arrowFunctions", "functions", "methods"],
-      },
+      { allow: ["arrowFunctions", "functions", "methods"] },
     ],
 
     // 不要在解构中出现空模式，即 {} 或 []
@@ -103,12 +96,7 @@ const config = {
     // 禁止使用较短的符号实现类型转换
     "no-implicit-coercion": [
       "off",
-      {
-        boolean: false,
-        number: true,
-        string: true,
-        allow: [],
-      },
+      { boolean: false, number: true, string: true, allow: [] },
     ],
 
     // 禁止在全局范围使用变量和函数声明
@@ -148,12 +136,7 @@ const config = {
 
     // 禁止出现多个连续空格
     // @unessential
-    "no-multi-spaces": [
-      "error",
-      {
-        ignoreEOLComments: false,
-      },
-    ],
+    "no-multi-spaces": ["error", { ignoreEOLComments: false }],
 
     // 禁止使用多行字符串
     "no-multi-str": "error",

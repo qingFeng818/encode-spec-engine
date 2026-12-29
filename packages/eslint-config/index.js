@@ -8,8 +8,6 @@
  */
 import babelParser from "@babel/eslint-parser";
 import { defineConfig } from "eslint/config";
-import path from "path";
-import { fileURLToPath } from "url";
 
 import bestPractices from "./rules/base/best-practices.js";
 import possibleErrors from "./rules/base/possible-errors.js";

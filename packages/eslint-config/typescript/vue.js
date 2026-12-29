@@ -1,7 +1,7 @@
-export default {
-  extends: ["./index.js", "../rules/vue.js"],
-  parserOptions: {
-    // https://github.com/mysticatea/vue-eslint-parser#parseroptionsparser
-    parser: "@typescript-eslint/parser",
+import { defineConfig } from "eslint";
+export default defineConfig([
+  {
+    extends: ["./index.js", "../rules/vue.js"],
+    parserOptions: { parser: "@typescript-eslint/parser" },
   },
-};
+]);

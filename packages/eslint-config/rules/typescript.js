@@ -8,13 +8,9 @@ export default {
   plugins: ["@typescript-eslint"],
   settings: {
     // Apply special parsing for TypeScript files
-    "import/parsers": {
-      "@typescript-eslint/parser": [".ts", ".d.ts", ".tsx"],
-    },
+    "import/parsers": { "@typescript-eslint/parser": [".ts", ".d.ts", ".tsx"] },
     // Use eslint-import-resolver-typescript
-    "import/resolver": {
-      typescript: {},
-    },
+    "import/resolver": { typescript: {} },
     // Append 'ts' extensions to 'import/extensions' setting
     "import/extensions": [".js", ".ts", ".mjs"],
   },
@@ -45,7 +41,7 @@ export default {
 
     /**
      * 【推荐】使用 @ts-expect-error/@ts-ignore/@ts-nocheck/@ts-check 等指令时需跟随注释描述
-     * @link https://github.com/typescript-eslint/typescript-eslint/blob/master/packages/eslint-plugin/docs/rules/ban-ts-comment.md
+     *  @link https://github.com/typescript-eslint/typescript-eslint/blob/master/packages/eslint-plugin/docs/rules/ban-ts-comment.md
      */
     "@typescript-eslint/ban-ts-comment": [
       "warn",

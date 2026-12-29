@@ -35,6 +35,9 @@
     "./flat": "./flat.js",
     "./flat.js": "./flat.js",
     "./typescript": "./typescript/index.js",
+    "./typescript/vue.js": "./typescript/vue.js",
+    "./typescript/react.js": "./typescript/react.js",
+    "./typescript/node.js": "./typescript/node.js",
     "./react": "./react.js",
     "./vue": "./vue.js"
   },

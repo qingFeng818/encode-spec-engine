@@ -5,9 +5,7 @@ export default {
     "arrow-body-style": [
       "off",
       "as-needed",
-      {
-        requireReturnForObjectLiteral: false,
-      },
+      { requireReturnForObjectLiteral: false },
     ],
 
     // 箭头函数-函数参数始终加上小括号

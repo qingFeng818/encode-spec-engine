@@ -1,3 +1,6 @@
-export default {
-  extends: ["../react.js", "../rules/typescript.js"],
-};
+import { defineConfig } from "eslint";
+export default defineConfig([
+  {
+    extends: ["../react.js", "../rules/typescript.js"],
+  },
+]);
